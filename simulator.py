@@ -58,7 +58,7 @@ def ideal_simulator(mol, wf, active_space, n_layers, runs):
     )
 
     #WF_wo_oo.run_wf_optimization_1step("BFGS", orbital_optimization = False)
-    WF_wo_oo.run_wf_optimization_2step("rotosolve", orbital_optimization = True, tol = 1e-3, maxiter = 100)
+    #WF_wo_oo.run_wf_optimization_2step("rotosolve", orbital_optimization = True, tol = 1e-4, maxiter = 100)
     
     
     WF = WaveFunctionUPS(
@@ -71,7 +71,8 @@ def ideal_simulator(mol, wf, active_space, n_layers, runs):
     )
     
     #WF.thetas =  WF_wo_oo.thetas
-    WF.run_wf_optimization_1step("BFGS", orbital_optimization = True, tol = 1e-3, maxiter = 100)
+    WF.run_wf_optimization_2step("BFGS", orbital_optimization = True, tol = 1e-3, maxiter = 100)
+    #WF.run_wf_optimization_1step("BFGS", orbital_optimization = True, tol = 1e-8, maxiter = 100)
     #WF.run_wf_optimization_2step("rotosolve", orbital_optimization = True, tol = 1e-8, maxiter = 200)
     energies.append(float(WF.energy_elec + mol.energy_nuc()))
     thetas.append(WF.thetas)
@@ -90,7 +91,8 @@ def ideal_simulator(mol, wf, active_space, n_layers, runs):
             )
 
             WF.thetas = (np.random.random(len(WF.thetas))*2*np.pi).tolist()
-            WF.run_wf_optimization_1step("BFGS", orbital_optimization = True)
+            WF.run_wf_optimization_2step("BFGS", orbital_optimization = True, tol = 1e-3, maxiter = 100)
+            #WF.run_wf_optimization_1step("BFGS", orbital_optimization = True, tol = 1e-8, maxiter = 100)
             #WF.run_wf_optimization_2step("rotosolve", orbital_optimization = True, tol = 1e-8, maxiter = 200)
             energies.append(float(WF.energy_elec + mol.energy_nuc()))
             thetas.append(WF.thetas)
@@ -160,7 +162,7 @@ def shot_noise_simulator(mol, wf, n_layers, active_space, shots, runs):
     # Run wave function optimization
     # We have adjusted the tolerance and maxiter to looser values because it will be hard to converge shot noise
     #qWF.run_wf_optimization_2step("rotosolve", orbital_optimization = True, tol = 1e-3, maxiter = 200)
-    qWF.run_wf_optimization_2step("BFGS", orbital_optimization = True, tol = 1e-3, maxiter = 100)
+    qWF.run_wf_optimization_2step("BFGS", orbital_optimization = True, tol = 1e-3, maxiter = 100, print_std = True)
 
     thetas.append(qWF.thetas)
     opt_c_mo.append(qWF.c_mo)
@@ -168,10 +170,7 @@ def shot_noise_simulator(mol, wf, n_layers, active_space, shots, runs):
     total_paulis_evaluated.append(qWF.QI.total_paulis_evaluated)
 
     energies.append(qWF.energy_elec + mol.energy_nuc())  
-
-    print("### Total Paulis evaluated ###",total_paulis_evaluated[0])
-    print("### Energy ###",energies[0])  
-
+ 
     # The QuantumInterface saves the results from the quantum emulation run. In order to run a new quanutm emulation, you have to reset the QI:
     QI._reset_cliques()
 
@@ -186,7 +185,7 @@ def shot_noise_simulator(mol, wf, n_layers, active_space, shots, runs):
             )
             #qWF.thetas = (np.random.random(len(qWF.thetas))*2*np.pi).tolist()
             qWF.thetas = thetas[i] # Pass the theta parameters from ideal simulator to circuit wave function
-            qWF.run_wf_optimization_2step("rotosolve", orbital_optimization = True, tol = 1e-3, maxiter = 100)
+            qWF.run_wf_optimization_2step("rotosolve", orbital_optimization = True, tol = 1e-3, maxiter = 100, print_std = True)
 
             thetas.append(qWF.thetas)
             opt_c_mo.append(qWF.c_mo)

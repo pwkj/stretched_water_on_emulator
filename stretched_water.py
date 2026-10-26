@@ -2,13 +2,11 @@ import numpy as np
 import matplotlib.pyplot as plt
 import json
 import os
-
 import pyscf
 from pyscf import scf, mcscf
-
 import slowquant.SlowQuant as sq
-
 import simulator
+import classical_methods
 
 
 def stretch_water(delta_r):
@@ -46,13 +44,17 @@ results = {
 "min_energy": [],
 "best_thetas": [],
 "total_shots_used": [], 
-"total_paulis_evaluated": []}
+"total_paulis_evaluated": [],
+"HF_energy_classical_method": []}
 
-#filename = "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_L=2_ideal_tol=1e-3_maxiter=100.json"
-filename = "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_L=1_shots1000_tol=1e-3_maxiter=100.json"
+#filename = "H2O_4_4_aug-cc-pvdz_classical_methods_HFstartorbs.json"
+filename = "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_L=1_ideal_tol=1e-3_maxiter=100.json"
+#filename = "H2O_4_4_aug-cc-pvdz_tUPS_BestSolutionStartorbs_L=1_ideal_tol=1e-8_maxiter=100_runs25.json"
+#filename = "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_L=1_shots1000_tol=1e-3_maxiter=100_2run.json"
 
-DO_IDEAL = False #True
-DO_SHOTNOISE = True #False
+DO_IDEAL = True #True
+DO_SHOTNOISE = False #False
+DO_CLASSICAL = False #False
 
 PES_datapoints = np.arange(-0.1,0.1,0.02)
 #PES_datapoints = [-0.1,-0.09]
@@ -106,7 +108,15 @@ for delta_r in PES_datapoints:
 
 		print("#### INFO FOR EACH RUN ####")
 		print("distance", delta_r)
-		print("min_energy", shot_noise[2], "\n")
+		print("min_energy", shot_noise[2])
+		print('total_shots_used', shot_noise[4])
+		print('total_paulis_evaluated', shot_noise[5], "\n")
+
+	if DO_CLASSICAL == True:
+		HF_energy = classical_methods.HF(mol=mol)
+		results["distance"].append(delta_r)
+		results["HF_energy_classical_method"].append(HF_energy)
+
 
 with open(filename, "w") as f:
 	f.write(json.dumps(results))
