@@ -10,8 +10,11 @@ import numpy as np
 # Configuration
 # ============================================================
 
-BASE_DIR = Path("L1_layer")
+BASE_DIR = Path("L2_layer")
 DISTANCE_OFFSET = 0.957848
+
+# Global-minimum reference data
+GLOBAL_MIN_FILE = Path("L2_layer/H2O_4_4_aug-cc-pvdz_tUPS_L=2_ideal.txt")
 
 COLORS = {
     "run1": "tab:blue",
@@ -41,12 +44,6 @@ def load_json(filename):
 def get_std_data(filename):
     """
     Extract Std(H) values for each molecular distance from an .out file.
-
-    Returns
-    -------
-    dict
-        Molecular distances, including DISTANCE_OFFSET, mapped to
-        their corresponding Std(H) values.
     """
     marker = "#### INFO FOR EACH RUN ####"
 
@@ -84,6 +81,7 @@ def get_std_data(filename):
         in_std_table = False
 
         for row in lines[previous_boundary:i]:
+
             if "Std(H)" in row:
                 in_std_table = True
                 continue
@@ -108,6 +106,66 @@ def get_std_data(filename):
     return data
 
 
+def load_global_min_data(filename):
+    """
+    Load global-minimum energies from a two-column text file.
+
+    Column 1: distance offset
+    Column 2: energy
+
+    The distance offset is added to DISTANCE_OFFSET to obtain
+    the molecular distance used in the plots.
+    """
+    raw_data = np.loadtxt(filename)
+
+    if raw_data.ndim == 1:
+        raw_data = raw_data.reshape(1, -1)
+
+    if raw_data.shape[1] < 2:
+        raise ValueError(
+            f"{filename} must contain at least two columns."
+        )
+
+    distances = raw_data[:, 0] + DISTANCE_OFFSET
+    energies = raw_data[:, 1]
+
+    return dict(zip(distances, energies))
+
+
+def match_reference_data(distances, reference_data, atol=1e-8):
+    """
+    Match reference energies to the requested distances.
+
+    Distances without a matching reference value receive NaN.
+    """
+    reference_distances = np.array(list(reference_data.keys()))
+    reference_energies = np.array(list(reference_data.values()))
+
+    matched_energies = []
+
+    for distance in distances:
+
+        if len(reference_distances) == 0:
+            matched_energies.append(np.nan)
+            continue
+
+        idx = np.argmin(
+            np.abs(reference_distances - distance)
+        )
+
+        if np.isclose(
+            reference_distances[idx],
+            distance,
+            atol=atol,
+            rtol=0,
+        ):
+            matched_energies.append(reference_energies[idx])
+        else:
+            matched_energies.append(np.nan)
+
+    return np.array(matched_energies)
+
+
 # ============================================================
 # Energy plotting helper
 # ============================================================
@@ -122,7 +180,7 @@ def plot_energy(
     ideal_energy=None,
     global_min_energy=None,
 ):
-    """Plot energy curves for both runs and optional references."""
+    """Plot energy curves and reference energies."""
 
     # Hartree-Fock energy
     ax.plot(
@@ -138,7 +196,7 @@ def plot_energy(
         zorder=2,
     )
 
-    # Run 1: single legend entry for both runs
+    # Run 1
     ax.plot(
         distances,
         shot_energy,
@@ -152,7 +210,7 @@ def plot_energy(
         zorder=4,
     )
 
-    # Run 2: no additional legend entry
+    # Run 2
     if run2_energy is not None:
         ax.plot(
             distances,
@@ -181,7 +239,7 @@ def plot_energy(
             zorder=3,
         )
 
-    # Global minimum reference
+    # Global-minimum reference from the text file
     if global_min_energy is not None:
         ax.plot(
             distances,
@@ -192,7 +250,7 @@ def plot_energy(
             linewidth=2,
             markersize=6,
             markerfacecolor="none",
-            label=r"Global minimum ($L=1$)",
+            label=r"Global minimum ($L=2$)",
             zorder=2,
         )
 
@@ -205,7 +263,7 @@ def plot_energy(
 
     ax.tick_params(axis="both", labelsize=TICK_SIZE)
     ax.grid(True, linestyle="--", alpha=0.3)
-    ax.legend(loc="best", fontsize=10, framealpha=0.95)
+    ax.legend(loc="best", fontsize=13, framealpha=0.95)
 
 
 # ============================================================
@@ -219,12 +277,7 @@ def plot_std_boxplots(
     tolerance,
     data_run2=None,
 ):
-    """
-    Plot Std(H) boxplots.
-
-    Run 1 and Run 2 are displayed side by side, but the legend
-    contains only one entry named '1000 shots'.
-    """
+    """Plot Std(H) distributions as boxplots."""
 
     positions = np.arange(1, len(distances) + 1)
     paired_runs = data_run2 is not None
@@ -233,7 +286,6 @@ def plot_std_boxplots(
     box_width = 0.32 if paired_runs else 0.5
 
     def add_boxplots(data, color, marker, shift):
-        """Plot distributions and annotate sample counts."""
 
         available = [
             (i, distance, data[distance])
@@ -331,7 +383,7 @@ def plot_std_boxplots(
     ax.grid(axis="y", linestyle="--", alpha=0.35)
     ax.set_axisbelow(True)
 
-    # One legend entry for both runs and one for the tolerance
+    # Legend
     handles = [
         plt.Line2D(
             [0],
@@ -354,7 +406,7 @@ def plot_std_boxplots(
     ax.legend(
         handles=handles,
         loc="best",
-        fontsize=10,
+        fontsize=13,
         framealpha=0.95,
     )
 
@@ -373,38 +425,43 @@ classical_methods = load_json(
     "H2O_4_4_aug-cc-pvdz_classical_methods_HFstartorbs.json"
 )
 
-ideal_best = load_json(
-    "H2O_4_4_aug-cc-pvdz_tUPS_BestSolutionStartorbs_L=1_ideal_tol=1e-8_maxiter=100_runs25.json"
-)
+# Load global-minimum energies from the text file
+global_min_data = load_global_min_data(GLOBAL_MIN_FILE)
 
 ideal_tol2 = load_json(
-    BASE_DIR / "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_"
-    "L=1_ideal_tol=1e-2_maxiter=100.json"
+    BASE_DIR
+    / "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_"
+      "L=2_ideal_tol=1e-2_maxiter=100.json"
 )
 
 ideal_tol3 = load_json(
-    BASE_DIR / "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_"
-    "L=1_ideal_tol=1e-3_maxiter=100.json"
+    BASE_DIR
+    / "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_"
+      "L=2_ideal_tol=1e-3_maxiter=100.json"
 )
 
 energy_tol2_run1 = load_json(
-    BASE_DIR / "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_"
-    "L=1_shots1000_tol=1e-2_maxiter=100_run1.json"
+    BASE_DIR
+    / "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_"
+      "L=2_shots1000_tol=1e-2_maxiter=100_run1.json"
 )
 
 energy_tol2_run2 = load_json(
-    BASE_DIR / "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_"
-    "L=1_shots1000_tol=1e-2_maxiter=100_run2.json"
+    BASE_DIR
+    / "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_"
+      "L=2_shots1000_tol=1e-2_maxiter=100_run2.json"
 )
 
 energy_tol3_run1 = load_json(
-    BASE_DIR / "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_"
-    "L=1_shots1000_tol=1e-3_maxiter=100_run1.json"
+    BASE_DIR
+    / "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_"
+      "L=2_shots1000_tol=1e-3_maxiter=100_run1.json"
 )
 
 energy_tol3_run2 = load_json(
-    BASE_DIR / "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_"
-    "L=1_shots1000_tol=1e-3_maxiter=100_run2.json"
+    BASE_DIR
+    / "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_"
+      "L=2_shots1000_tol=1e-3_maxiter=100_run2.json"
 )
 
 
@@ -413,23 +470,28 @@ energy_tol3_run2 = load_json(
 # ============================================================
 
 std_tol2_run1 = get_std_data(
-    BASE_DIR / "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_"
-    "L=1_shots1000_tol=1e-2_maxiter=100_run1.out"
+    BASE_DIR
+    / "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_"
+      "L=2_shots1000_tol=1e-2_maxiter=100_run1.out"
 )
 
 std_tol2_run2 = get_std_data(
-    BASE_DIR / "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_"
-    "L=1_shots1000_tol=1e-2_maxiter=100_run2.out"
+    BASE_DIR
+    / "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_"
+      "L=2_shots1000_tol=1e-2_maxiter=100_run2.out"
 )
 
 std_tol3_run1 = get_std_data(
-    BASE_DIR / "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_"
-    "L=1_shots1000_tol=1e-3_maxiter=100_run1.out"
+    BASE_DIR
+    / "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_"
+      "L=2_shots1000_tol=1e-3_maxiter=100_run1.out"
 )
 
+
 std_tol3_run2 = get_std_data(
-    BASE_DIR / "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_"
-    "L=1_shots1000_tol=1e-3_maxiter=100_run2.out"
+    BASE_DIR
+    / "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_"
+      "L=2_shots1000_tol=1e-3_maxiter=100_run2.out"
 )
 
 
@@ -445,6 +507,17 @@ distances_tol3 = sorted(
     set(std_tol3_run1) | set(std_tol3_run2)
 )
 
+# Match reference energies to the distances in each energy plot
+global_min_tol2 = match_reference_data(
+    distances_tol2,
+    global_min_data,
+)
+
+global_min_tol3 = match_reference_data(
+    distances_tol3,
+    global_min_data,
+)
+
 
 # ============================================================
 # Create figure
@@ -456,8 +529,6 @@ fig, ax = plt.subplots(
     figsize=FIGSIZE,
 )
 
-# No main title.
-# Increase the gaps between the four subplots.
 fig.subplots_adjust(
     left=0.09,
     right=0.97,
@@ -479,9 +550,9 @@ plot_energy(
     shot_energy=energy_tol2_run1["min_energy"],
     run2_energy=energy_tol2_run2["min_energy"],
     ideal_energy=ideal_tol2["min_energy"],
-    global_min_energy=ideal_best["min_energy"],
+    global_min_energy=global_min_tol2,
     title=(
-        r"AS(4,4)/tUPS$_{\mathrm{L=1}}$/HF$_{\mathrm{init}}$/"
+        r"AS(4,4)/tUPS$_{\mathrm{L=2}}$/HF$_{\mathrm{init}}$/"
         r"$E_{\mathrm{tol}}=10^{-2}$/maxiter=100"
     ),
 )
@@ -517,9 +588,9 @@ plot_energy(
     shot_energy=energy_tol3_run1["min_energy"],
     run2_energy=energy_tol3_run2["min_energy"],
     ideal_energy=ideal_tol3["min_energy"],
-    global_min_energy=ideal_best["min_energy"],
+    global_min_energy=global_min_tol3,
     title=(
-        r"AS(4,4)/tUPS$_{\mathrm{L=1}}$/HF$_{\mathrm{init}}$/"
+        r"AS(4,4)/tUPS$_{\mathrm{L=2}}$/HF$_{\mathrm{init}}$/"
         r"$E_{\mathrm{tol}}=10^{-3}$/maxiter=100"
     ),
 )

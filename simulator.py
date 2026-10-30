@@ -185,7 +185,8 @@ def shot_noise_simulator(mol, wf, n_layers, active_space, shots, runs):
             )
             #qWF.thetas = (np.random.random(len(qWF.thetas))*2*np.pi).tolist()
             qWF.thetas = thetas[i] # Pass the theta parameters from ideal simulator to circuit wave function
-            qWF.run_wf_optimization_2step("rotosolve", orbital_optimization = True, tol = 1e-3, maxiter = 100, print_std = True)
+            #qWF.run_wf_optimization_2step("rotosolve", orbital_optimization = True, tol = 1e-2, maxiter = 100, print_std = True)
+            qWF.run_wf_optimization_2step("BFGS", orbital_optimization = True, tol = 1e-3, maxiter = 100, print_std = True)
 
             thetas.append(qWF.thetas)
             opt_c_mo.append(qWF.c_mo)

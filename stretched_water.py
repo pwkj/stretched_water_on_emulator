@@ -48,9 +48,9 @@ results = {
 "HF_energy_classical_method": []}
 
 #filename = "H2O_4_4_aug-cc-pvdz_classical_methods_HFstartorbs.json"
-filename = "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_L=1_ideal_tol=1e-3_maxiter=100.json"
-#filename = "H2O_4_4_aug-cc-pvdz_tUPS_BestSolutionStartorbs_L=1_ideal_tol=1e-8_maxiter=100_runs25.json"
-#filename = "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_L=1_shots1000_tol=1e-3_maxiter=100_2run.json"
+filename = "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_L=2_ideal_tol=1e-3_maxiter=100.json"
+#filename = "H2O_4_4_aug-cc-pvdz_tUPS_BestSolutionStartorbs_L=2_ideal_tol=1e-8_maxiter=100_runs25.json"
+#filename = "H2O_4_4_aug-cc-pvdz_tUPS_HFstartorbs_L=2_shots1000_tol=1e-3_maxiter=100_run2.json"
 
 DO_IDEAL = True #True
 DO_SHOTNOISE = False #False
@@ -58,7 +58,7 @@ DO_CLASSICAL = False #False
 
 PES_datapoints = np.arange(-0.1,0.1,0.02)
 #PES_datapoints = [-0.1,-0.09]
-n_layers = 1
+n_layers = 2
 runs = 0
 shots = 1000
 active_space = (4, 4) #(num_elec, num_orbs)
