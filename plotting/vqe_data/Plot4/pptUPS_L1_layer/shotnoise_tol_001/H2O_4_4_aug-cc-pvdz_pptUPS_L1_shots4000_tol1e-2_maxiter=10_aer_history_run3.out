@@ -1,0 +1,621 @@
+
+Setting number of Numba threads to 1
+
+converged SCF energy = -76.0195508699849
+/Users/pwkj/anaconda3/envs/MQSS/lib/python3.13/site-packages/scipy/optimize/_minimize.py:779: OptimizeWarning: Desired error not necessarily achieved due to precision loss.
+  res = _minimize_bfgs(fun, x0, args, jac, callback, **options)
+### Starting orbitals: custom MOs ###
+### Sampler: Qiskit Aer ###
+ISA is set automatically to True for SamplerV2.
+Backend AerSimulator('aer_simulator') detected in primitive and added to pass manager options.
+Seed not set. Using default value 1234.
+Pauli saving has been reset.
+You selected the following mitigation flags:
+do_M_mitigation: OFF
+do_M_ansatz0: OFF
+do_M_ansatz0_plus: OFF
+do_postselection: OFF
+### QI info ###
+Your settings are:
+ Ansatz:              tUPS
+ Ansatz options:      {'do_pp': True, 'n_layers': 1, 'skip_last_singles': True}
+ Number of shots:     4000
+ ISA                  True
+ Primitive:           SamplerV2
+Circuit not yet transpiled
+ optimization_level   3
+ backend              AerSimulator('aer_simulator')
+ seed_transpiler      1234
+Mitigation flags:
+do_M_mitigation: OFF
+do_M_ansatz0: OFF
+do_M_ansatz0_plus: OFF
+do_postselection: OFF
+MO rotations: perfect-pairing determinant found as: 11001100
+State preparation: perfect-pairing determinant found as: 11001100
+### Total one-qubit gates ### 144
+### Total two-qubit gates ### 68
+### Circuit depth ### 55
+### Circuit width (#qubits) ### 8
+### Parameters information:
+### Number theta: 8
+Full optimization
+Iteration # | Iteration time [s] | Electronic energy [Hartree] | Energy measurement #
+--------Ansatz optimization
+--------Iteration # | Iteration time [s] | Electronic energy [Hartree] | Energy measurement # | Std(H)
+--------     1      |       170.45       |     -86.2750874062975299    |         160          | 5.498967e-03
+         Current function value: -86.275087
+         Iterations: 1
+         Function evaluations: 22
+         Gradient evaluations: 11
+Optimization failed.
+Desired error not necessarily achieved due to precision loss.
+### Total shots used ### 197208000
+### Total Paulis evaluated ### 49302
+### Energy ### -76.0476156759928
+Pauli saving has been reset.
+#### INFO FOR EACH RUN ####
+distance -0.1
+best_energy -76.0476156759928
+total_shots_used [197208000]
+total_paulis_evaluated [49302] 
+
+Saved 1 geometries to H2O_4_4_aug-cc-pvdz_pptUPS_L1_shots4000_tol1e-2_maxiter=10_aer_history_run3.json
+converged SCF energy = -76.0296007906138
+/Users/pwkj/anaconda3/envs/MQSS/lib/python3.13/site-packages/scipy/optimize/_minimize.py:779: OptimizeWarning: Desired error not necessarily achieved due to precision loss.
+  res = _minimize_bfgs(fun, x0, args, jac, callback, **options)
+### Starting orbitals: custom MOs ###
+### Sampler: Qiskit Aer ###
+ISA is set automatically to True for SamplerV2.
+Backend AerSimulator('aer_simulator') detected in primitive and added to pass manager options.
+Seed not set. Using default value 1234.
+Pauli saving has been reset.
+You selected the following mitigation flags:
+do_M_mitigation: OFF
+do_M_ansatz0: OFF
+do_M_ansatz0_plus: OFF
+do_postselection: OFF
+### QI info ###
+Your settings are:
+ Ansatz:              tUPS
+ Ansatz options:      {'do_pp': True, 'n_layers': 1, 'skip_last_singles': True}
+ Number of shots:     4000
+ ISA                  True
+ Primitive:           SamplerV2
+Circuit not yet transpiled
+ optimization_level   3
+ backend              AerSimulator('aer_simulator')
+ seed_transpiler      1234
+Mitigation flags:
+do_M_mitigation: OFF
+do_M_ansatz0: OFF
+do_M_ansatz0_plus: OFF
+do_postselection: OFF
+MO rotations: perfect-pairing determinant found as: 11001100
+State preparation: perfect-pairing determinant found as: 11001100
+### Total one-qubit gates ### 143
+### Total two-qubit gates ### 68
+### Circuit depth ### 55
+### Circuit width (#qubits) ### 8
+### Parameters information:
+### Number theta: 8
+Full optimization
+Iteration # | Iteration time [s] | Electronic energy [Hartree] | Energy measurement #
+--------Ansatz optimization
+--------Iteration # | Iteration time [s] | Electronic energy [Hartree] | Energy measurement # | Std(H)
+--------     1      |       161.58       |     -86.0551737482333579    |         160          | 5.148887e-03
+         Current function value: -86.055174
+         Iterations: 1
+         Function evaluations: 24
+         Gradient evaluations: 13
+Optimization failed.
+Desired error not necessarily achieved due to precision loss.
+### Total shots used ### 232400000
+### Total Paulis evaluated ### 58100
+### Energy ### -76.05299475437475
+Pauli saving has been reset.
+#### INFO FOR EACH RUN ####
+distance -0.08
+best_energy -76.05299475437475
+total_shots_used [232400000]
+total_paulis_evaluated [58100] 
+
+Saved 2 geometries to H2O_4_4_aug-cc-pvdz_pptUPS_L1_shots4000_tol1e-2_maxiter=10_aer_history_run3.json
+converged SCF energy = -76.0362603744854
+/Users/pwkj/anaconda3/envs/MQSS/lib/python3.13/site-packages/scipy/optimize/_minimize.py:779: OptimizeWarning: Desired error not necessarily achieved due to precision loss.
+  res = _minimize_bfgs(fun, x0, args, jac, callback, **options)
+### Starting orbitals: custom MOs ###
+### Sampler: Qiskit Aer ###
+ISA is set automatically to True for SamplerV2.
+Backend AerSimulator('aer_simulator') detected in primitive and added to pass manager options.
+Seed not set. Using default value 1234.
+Pauli saving has been reset.
+You selected the following mitigation flags:
+do_M_mitigation: OFF
+do_M_ansatz0: OFF
+do_M_ansatz0_plus: OFF
+do_postselection: OFF
+### QI info ###
+Your settings are:
+ Ansatz:              tUPS
+ Ansatz options:      {'do_pp': True, 'n_layers': 1, 'skip_last_singles': True}
+ Number of shots:     4000
+ ISA                  True
+ Primitive:           SamplerV2
+Circuit not yet transpiled
+ optimization_level   3
+ backend              AerSimulator('aer_simulator')
+ seed_transpiler      1234
+Mitigation flags:
+do_M_mitigation: OFF
+do_M_ansatz0: OFF
+do_M_ansatz0_plus: OFF
+do_postselection: OFF
+MO rotations: perfect-pairing determinant found as: 11001100
+State preparation: perfect-pairing determinant found as: 11001100
+### Total one-qubit gates ### 142
+### Total two-qubit gates ### 68
+### Circuit depth ### 55
+### Circuit width (#qubits) ### 8
+### Parameters information:
+### Number theta: 8
+Full optimization
+Iteration # | Iteration time [s] | Electronic energy [Hartree] | Energy measurement #
+--------Ansatz optimization
+--------Iteration # | Iteration time [s] | Electronic energy [Hartree] | Energy measurement # | Std(H)
+--------     1      |       143.80       |     -85.8404591038100762    |         160          | 5.796510e-03
+--------     2      |        98.64       |     -85.8477201462807784    |         267          | 5.438121e-03
+--------     3      |       222.73       |     -85.8509200014789684    |         480          | 5.392201e-03
+--------     4      |       157.23       |     -85.8586486975756173    |         640          | 5.751550e-03
+         Current function value: -85.858649
+         Iterations: 4
+         Function evaluations: 29
+         Gradient evaluations: 17
+Optimization failed.
+Desired error not necessarily achieved due to precision loss.
+### Total shots used ### 266596000
+### Total Paulis evaluated ### 66649
+### Energy ### -76.07267441605521
+Pauli saving has been reset.
+#### INFO FOR EACH RUN ####
+distance -0.06
+best_energy -76.07267441605521
+total_shots_used [266596000]
+total_paulis_evaluated [66649] 
+
+Saved 3 geometries to H2O_4_4_aug-cc-pvdz_pptUPS_L1_shots4000_tol1e-2_maxiter=10_aer_history_run3.json
+converged SCF energy = -76.0401669561508
+/Users/pwkj/anaconda3/envs/MQSS/lib/python3.13/site-packages/scipy/optimize/_minimize.py:779: OptimizeWarning: Desired error not necessarily achieved due to precision loss.
+  res = _minimize_bfgs(fun, x0, args, jac, callback, **options)
+### Starting orbitals: custom MOs ###
+### Sampler: Qiskit Aer ###
+ISA is set automatically to True for SamplerV2.
+Backend AerSimulator('aer_simulator') detected in primitive and added to pass manager options.
+Seed not set. Using default value 1234.
+Pauli saving has been reset.
+You selected the following mitigation flags:
+do_M_mitigation: OFF
+do_M_ansatz0: OFF
+do_M_ansatz0_plus: OFF
+do_postselection: OFF
+### QI info ###
+Your settings are:
+ Ansatz:              tUPS
+ Ansatz options:      {'do_pp': True, 'n_layers': 1, 'skip_last_singles': True}
+ Number of shots:     4000
+ ISA                  True
+ Primitive:           SamplerV2
+Circuit not yet transpiled
+ optimization_level   3
+ backend              AerSimulator('aer_simulator')
+ seed_transpiler      1234
+Mitigation flags:
+do_M_mitigation: OFF
+do_M_ansatz0: OFF
+do_M_ansatz0_plus: OFF
+do_postselection: OFF
+MO rotations: perfect-pairing determinant found as: 11001100
+State preparation: perfect-pairing determinant found as: 11001100
+### Total one-qubit gates ### 139
+### Total two-qubit gates ### 68
+### Circuit depth ### 55
+### Circuit width (#qubits) ### 8
+### Parameters information:
+### Number theta: 8
+Full optimization
+Iteration # | Iteration time [s] | Electronic energy [Hartree] | Energy measurement #
+--------Ansatz optimization
+--------Iteration # | Iteration time [s] | Electronic energy [Hartree] | Energy measurement # | Std(H)
+--------     1      |       205.03       |     -85.6445441794408424    |         160          | 4.879166e-03
+--------     2      |       385.52       |     -85.6501184478986630    |         532          | 5.378079e-03
+--------     3      |       607.14       |     -85.6542321051138345    |         1012         | 5.164890e-03
+         Current function value: -85.654232
+         Iterations: 3
+         Function evaluations: 39
+         Gradient evaluations: 25
+Optimization failed.
+Desired error not necessarily achieved due to precision loss.
+### Total shots used ### 444548000
+### Total Paulis evaluated ### 111137
+### Energy ### -76.07561954245284
+Pauli saving has been reset.
+#### INFO FOR EACH RUN ####
+distance -0.039999999999999994
+best_energy -76.07561954245284
+total_shots_used [444548000]
+total_paulis_evaluated [111137] 
+
+Saved 4 geometries to H2O_4_4_aug-cc-pvdz_pptUPS_L1_shots4000_tol1e-2_maxiter=10_aer_history_run3.json
+converged SCF energy = -76.0417621638393
+/Users/pwkj/anaconda3/envs/MQSS/lib/python3.13/site-packages/scipy/optimize/_minimize.py:779: OptimizeWarning: Desired error not necessarily achieved due to precision loss.
+  res = _minimize_bfgs(fun, x0, args, jac, callback, **options)
+### Starting orbitals: custom MOs ###
+### Sampler: Qiskit Aer ###
+ISA is set automatically to True for SamplerV2.
+Backend AerSimulator('aer_simulator') detected in primitive and added to pass manager options.
+Seed not set. Using default value 1234.
+Pauli saving has been reset.
+You selected the following mitigation flags:
+do_M_mitigation: OFF
+do_M_ansatz0: OFF
+do_M_ansatz0_plus: OFF
+do_postselection: OFF
+### QI info ###
+Your settings are:
+ Ansatz:              tUPS
+ Ansatz options:      {'do_pp': True, 'n_layers': 1, 'skip_last_singles': True}
+ Number of shots:     4000
+ ISA                  True
+ Primitive:           SamplerV2
+Circuit not yet transpiled
+ optimization_level   3
+ backend              AerSimulator('aer_simulator')
+ seed_transpiler      1234
+Mitigation flags:
+do_M_mitigation: OFF
+do_M_ansatz0: OFF
+do_M_ansatz0_plus: OFF
+do_postselection: OFF
+MO rotations: perfect-pairing determinant found as: 11001100
+State preparation: perfect-pairing determinant found as: 11001100
+### Total one-qubit gates ### 141
+### Total two-qubit gates ### 68
+### Circuit depth ### 55
+### Circuit width (#qubits) ### 8
+### Parameters information:
+### Number theta: 8
+Full optimization
+Iteration # | Iteration time [s] | Electronic energy [Hartree] | Energy measurement #
+--------Ansatz optimization
+--------Iteration # | Iteration time [s] | Electronic energy [Hartree] | Energy measurement # | Std(H)
+--------     1      |       166.77       |     -85.4579222077199177    |         160          | 5.199246e-03
+         Current function value: -85.457922
+         Iterations: 1
+         Function evaluations: 21
+         Gradient evaluations: 9
+Optimization failed.
+Desired error not necessarily achieved due to precision loss.
+### Total shots used ### 162348000
+### Total Paulis evaluated ### 40587
+### Energy ### -76.07823230159678
+Pauli saving has been reset.
+#### INFO FOR EACH RUN ####
+distance -0.01999999999999999
+best_energy -76.07823230159678
+total_shots_used [162348000]
+total_paulis_evaluated [40587] 
+
+Saved 5 geometries to H2O_4_4_aug-cc-pvdz_pptUPS_L1_shots4000_tol1e-2_maxiter=10_aer_history_run3.json
+converged SCF energy = -76.0413908567805
+/Users/pwkj/anaconda3/envs/MQSS/lib/python3.13/site-packages/scipy/optimize/_minimize.py:779: OptimizeWarning: Desired error not necessarily achieved due to precision loss.
+  res = _minimize_bfgs(fun, x0, args, jac, callback, **options)
+### Starting orbitals: custom MOs ###
+### Sampler: Qiskit Aer ###
+ISA is set automatically to True for SamplerV2.
+Backend AerSimulator('aer_simulator') detected in primitive and added to pass manager options.
+Seed not set. Using default value 1234.
+Pauli saving has been reset.
+You selected the following mitigation flags:
+do_M_mitigation: OFF
+do_M_ansatz0: OFF
+do_M_ansatz0_plus: OFF
+do_postselection: OFF
+### QI info ###
+Your settings are:
+ Ansatz:              tUPS
+ Ansatz options:      {'do_pp': True, 'n_layers': 1, 'skip_last_singles': True}
+ Number of shots:     4000
+ ISA                  True
+ Primitive:           SamplerV2
+Circuit not yet transpiled
+ optimization_level   3
+ backend              AerSimulator('aer_simulator')
+ seed_transpiler      1234
+Mitigation flags:
+do_M_mitigation: OFF
+do_M_ansatz0: OFF
+do_M_ansatz0_plus: OFF
+do_postselection: OFF
+MO rotations: perfect-pairing determinant found as: 11001100
+State preparation: perfect-pairing determinant found as: 11001100
+### Total one-qubit gates ### 146
+### Total two-qubit gates ### 68
+### Circuit depth ### 55
+### Circuit width (#qubits) ### 8
+### Parameters information:
+### Number theta: 8
+Full optimization
+Iteration # | Iteration time [s] | Electronic energy [Hartree] | Energy measurement #
+--------Ansatz optimization
+--------Iteration # | Iteration time [s] | Electronic energy [Hartree] | Energy measurement # | Std(H)
+--------     1      |       166.36       |     -85.2549731186954887    |         160          | 5.400551e-03
+--------     2      |       224.85       |     -85.2557312975115451    |         373          | 5.556435e-03
+--------     3      |        56.21       |     -85.2605800060103292    |         427          | 5.359183e-03
+--------     4      |       164.81       |     -85.2669429463820023    |         587          | 5.274487e-03
+         Current function value: -85.266943
+         Iterations: 4
+         Function evaluations: 29
+         Gradient evaluations: 17
+Optimization failed.
+Desired error not necessarily achieved due to precision loss.
+### Total shots used ### 303116000
+### Total Paulis evaluated ### 75779
+### Energy ### -76.0781750322497
+Pauli saving has been reset.
+#### INFO FOR EACH RUN ####
+distance 1.3877787807814457e-17
+best_energy -76.0781750322497
+total_shots_used [303116000]
+total_paulis_evaluated [75779] 
+
+Saved 6 geometries to H2O_4_4_aug-cc-pvdz_pptUPS_L1_shots4000_tol1e-2_maxiter=10_aer_history_run3.json
+converged SCF energy = -76.0393369139318
+/Users/pwkj/anaconda3/envs/MQSS/lib/python3.13/site-packages/scipy/optimize/_minimize.py:779: OptimizeWarning: Desired error not necessarily achieved due to precision loss.
+  res = _minimize_bfgs(fun, x0, args, jac, callback, **options)
+### Starting orbitals: custom MOs ###
+### Sampler: Qiskit Aer ###
+ISA is set automatically to True for SamplerV2.
+Backend AerSimulator('aer_simulator') detected in primitive and added to pass manager options.
+Seed not set. Using default value 1234.
+Pauli saving has been reset.
+You selected the following mitigation flags:
+do_M_mitigation: OFF
+do_M_ansatz0: OFF
+do_M_ansatz0_plus: OFF
+do_postselection: OFF
+### QI info ###
+Your settings are:
+ Ansatz:              tUPS
+ Ansatz options:      {'do_pp': True, 'n_layers': 1, 'skip_last_singles': True}
+ Number of shots:     4000
+ ISA                  True
+ Primitive:           SamplerV2
+Circuit not yet transpiled
+ optimization_level   3
+ backend              AerSimulator('aer_simulator')
+ seed_transpiler      1234
+Mitigation flags:
+do_M_mitigation: OFF
+do_M_ansatz0: OFF
+do_M_ansatz0_plus: OFF
+do_postselection: OFF
+MO rotations: perfect-pairing determinant found as: 11001100
+State preparation: perfect-pairing determinant found as: 11001100
+### Total one-qubit gates ### 144
+### Total two-qubit gates ### 68
+### Circuit depth ### 55
+### Circuit width (#qubits) ### 8
+### Parameters information:
+### Number theta: 8
+Full optimization
+Iteration # | Iteration time [s] | Electronic energy [Hartree] | Energy measurement #
+--------Ansatz optimization
+--------Iteration # | Iteration time [s] | Electronic energy [Hartree] | Energy measurement # | Std(H)
+--------     1      |       166.93       |     -85.0651841967516589    |         160          | 5.181714e-03
+--------     2      |       111.99       |     -85.0677847850536892    |         267          | 5.811795e-03
+--------     3      |       111.21       |     -85.0677922050323474    |         374          | 5.893594e-03
+--------     4      |        54.83       |     -85.0846788787747101    |         428          | 5.721410e-03
+         Current function value: -85.084679
+         Iterations: 4
+         Function evaluations: 25
+         Gradient evaluations: 13
+Optimization failed.
+Desired error not necessarily achieved due to precision loss.
+### Total shots used ### 232732000
+### Total Paulis evaluated ### 58183
+### Energy ### -76.07926697553935
+Pauli saving has been reset.
+#### INFO FOR EACH RUN ####
+distance 0.020000000000000018
+best_energy -76.07926697553935
+total_shots_used [232732000]
+total_paulis_evaluated [58183] 
+
+Saved 7 geometries to H2O_4_4_aug-cc-pvdz_pptUPS_L1_shots4000_tol1e-2_maxiter=10_aer_history_run3.json
+converged SCF energy = -76.0358403372292
+/Users/pwkj/anaconda3/envs/MQSS/lib/python3.13/site-packages/scipy/optimize/_minimize.py:779: OptimizeWarning: Desired error not necessarily achieved due to precision loss.
+  res = _minimize_bfgs(fun, x0, args, jac, callback, **options)
+### Starting orbitals: custom MOs ###
+### Sampler: Qiskit Aer ###
+ISA is set automatically to True for SamplerV2.
+Backend AerSimulator('aer_simulator') detected in primitive and added to pass manager options.
+Seed not set. Using default value 1234.
+Pauli saving has been reset.
+You selected the following mitigation flags:
+do_M_mitigation: OFF
+do_M_ansatz0: OFF
+do_M_ansatz0_plus: OFF
+do_postselection: OFF
+### QI info ###
+Your settings are:
+ Ansatz:              tUPS
+ Ansatz options:      {'do_pp': True, 'n_layers': 1, 'skip_last_singles': True}
+ Number of shots:     4000
+ ISA                  True
+ Primitive:           SamplerV2
+Circuit not yet transpiled
+ optimization_level   3
+ backend              AerSimulator('aer_simulator')
+ seed_transpiler      1234
+Mitigation flags:
+do_M_mitigation: OFF
+do_M_ansatz0: OFF
+do_M_ansatz0_plus: OFF
+do_postselection: OFF
+MO rotations: perfect-pairing determinant found as: 11001100
+State preparation: perfect-pairing determinant found as: 11001100
+### Total one-qubit gates ### 141
+### Total two-qubit gates ### 68
+### Circuit depth ### 55
+### Circuit width (#qubits) ### 8
+### Parameters information:
+### Number theta: 8
+Full optimization
+Iteration # | Iteration time [s] | Electronic energy [Hartree] | Energy measurement #
+--------Ansatz optimization
+--------Iteration # | Iteration time [s] | Electronic energy [Hartree] | Energy measurement # | Std(H)
+--------     1      |       164.27       |     -84.8978506499309731    |         160          | 5.420372e-03
+--------     2      |       450.70       |     -84.8992683559054768    |         587          | 5.335885e-03
+--------     3      |       220.65       |     -84.9040492474293558    |         800          | 5.495055e-03
+         Current function value: -84.904049
+         Iterations: 3
+         Function evaluations: 34
+         Gradient evaluations: 20
+Optimization failed.
+Desired error not necessarily achieved due to precision loss.
+### Total shots used ### 356568000
+### Total Paulis evaluated ### 89142
+### Energy ### -76.07484452068991
+Pauli saving has been reset.
+#### INFO FOR EACH RUN ####
+distance 0.04000000000000002
+best_energy -76.07484452068991
+total_shots_used [356568000]
+total_paulis_evaluated [89142] 
+
+Saved 8 geometries to H2O_4_4_aug-cc-pvdz_pptUPS_L1_shots4000_tol1e-2_maxiter=10_aer_history_run3.json
+converged SCF energy = -76.0311070404998
+/Users/pwkj/anaconda3/envs/MQSS/lib/python3.13/site-packages/scipy/optimize/_minimize.py:779: OptimizeWarning: Desired error not necessarily achieved due to precision loss.
+  res = _minimize_bfgs(fun, x0, args, jac, callback, **options)
+### Starting orbitals: custom MOs ###
+### Sampler: Qiskit Aer ###
+ISA is set automatically to True for SamplerV2.
+Backend AerSimulator('aer_simulator') detected in primitive and added to pass manager options.
+Seed not set. Using default value 1234.
+Pauli saving has been reset.
+You selected the following mitigation flags:
+do_M_mitigation: OFF
+do_M_ansatz0: OFF
+do_M_ansatz0_plus: OFF
+do_postselection: OFF
+### QI info ###
+Your settings are:
+ Ansatz:              tUPS
+ Ansatz options:      {'do_pp': True, 'n_layers': 1, 'skip_last_singles': True}
+ Number of shots:     4000
+ ISA                  True
+ Primitive:           SamplerV2
+Circuit not yet transpiled
+ optimization_level   3
+ backend              AerSimulator('aer_simulator')
+ seed_transpiler      1234
+Mitigation flags:
+do_M_mitigation: OFF
+do_M_ansatz0: OFF
+do_M_ansatz0_plus: OFF
+do_postselection: OFF
+MO rotations: perfect-pairing determinant found as: 11001100
+State preparation: perfect-pairing determinant found as: 11001100
+### Total one-qubit gates ### 145
+### Total two-qubit gates ### 68
+### Circuit depth ### 55
+### Circuit width (#qubits) ### 8
+### Parameters information:
+### Number theta: 8
+Full optimization
+Iteration # | Iteration time [s] | Electronic energy [Hartree] | Energy measurement #
+--------Ansatz optimization
+--------Iteration # | Iteration time [s] | Electronic energy [Hartree] | Energy measurement # | Std(H)
+--------     1      |       166.89       |     -84.7233125414791317    |         160          | 5.419675e-03
+--------     2      |       448.70       |     -84.7258087711057897    |         587          | 5.447484e-03
+--------     3      |       395.09       |     -84.7277892662542769    |         961          | 5.485112e-03
+--------     4      |       395.34       |     -84.7355678210105481    |         1338         | 5.433365e-03
+         Current function value: -84.735568
+         Iterations: 4
+         Function evaluations: 52
+         Gradient evaluations: 31
+Optimization failed.
+Desired error not necessarily achieved due to precision loss.
+### Total shots used ### 552448000
+### Total Paulis evaluated ### 138112
+### Energy ### -76.07581600934165
+Pauli saving has been reset.
+#### INFO FOR EACH RUN ####
+distance 0.060000000000000026
+best_energy -76.07581600934165
+total_shots_used [552448000]
+total_paulis_evaluated [138112] 
+
+Saved 9 geometries to H2O_4_4_aug-cc-pvdz_pptUPS_L1_shots4000_tol1e-2_maxiter=10_aer_history_run3.json
+converged SCF energy = -76.0253151968816
+/Users/pwkj/anaconda3/envs/MQSS/lib/python3.13/site-packages/scipy/optimize/_minimize.py:779: OptimizeWarning: Desired error not necessarily achieved due to precision loss.
+  res = _minimize_bfgs(fun, x0, args, jac, callback, **options)
+### Starting orbitals: custom MOs ###
+### Sampler: Qiskit Aer ###
+ISA is set automatically to True for SamplerV2.
+Backend AerSimulator('aer_simulator') detected in primitive and added to pass manager options.
+Seed not set. Using default value 1234.
+Pauli saving has been reset.
+You selected the following mitigation flags:
+do_M_mitigation: OFF
+do_M_ansatz0: OFF
+do_M_ansatz0_plus: OFF
+do_postselection: OFF
+### QI info ###
+Your settings are:
+ Ansatz:              tUPS
+ Ansatz options:      {'do_pp': True, 'n_layers': 1, 'skip_last_singles': True}
+ Number of shots:     4000
+ ISA                  True
+ Primitive:           SamplerV2
+Circuit not yet transpiled
+ optimization_level   3
+ backend              AerSimulator('aer_simulator')
+ seed_transpiler      1234
+Mitigation flags:
+do_M_mitigation: OFF
+do_M_ansatz0: OFF
+do_M_ansatz0_plus: OFF
+do_postselection: OFF
+MO rotations: perfect-pairing determinant found as: 11001100
+State preparation: perfect-pairing determinant found as: 11001100
+### Total one-qubit gates ### 145
+### Total two-qubit gates ### 68
+### Circuit depth ### 55
+### Circuit width (#qubits) ### 8
+### Parameters information:
+### Number theta: 8
+Full optimization
+Iteration # | Iteration time [s] | Electronic energy [Hartree] | Energy measurement #
+--------Ansatz optimization
+--------Iteration # | Iteration time [s] | Electronic energy [Hartree] | Energy measurement # | Std(H)
+--------     1      |       154.11       |     -84.5441976628026879    |         160          | 5.571776e-03
+--------     2      |       102.58       |     -84.5590942839211266    |         267          | 5.548318e-03
+--------     3      |       200.39       |     -84.5635967424378094    |         480          | 5.512389e-03
+         Current function value: -84.563597
+         Iterations: 3
+         Function evaluations: 27
+         Gradient evaluations: 15
+Optimization failed.
+Desired error not necessarily achieved due to precision loss.
+### Total shots used ### 267924000
+### Total Paulis evaluated ### 66981
+### Energy ### -76.06691418479919
+Pauli saving has been reset.
+#### INFO FOR EACH RUN ####
+distance 0.08000000000000003
+best_energy -76.06691418479919
+total_shots_used [267924000]
+total_paulis_evaluated [66981] 
+
+Saved 10 geometries to H2O_4_4_aug-cc-pvdz_pptUPS_L1_shots4000_tol1e-2_maxiter=10_aer_history_run3.json

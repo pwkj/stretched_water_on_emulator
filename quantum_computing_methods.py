@@ -226,7 +226,7 @@ def ideal_simulator(mol, wf, active_space, n_layers, tol, do_oo=False,
             mo_coeff,
             integral_generator,
             wf,  # Ansatz
-            ansatz_options={"n_layers": n_layers, "skip_last_singles": True,},
+            ansatz_options={"do_pp": True, "n_layers": n_layers, "skip_last_singles": True,},
             include_active_kappa=include_active_kappa,)
 
     # ---- Run VQE once from every starting orbital set ----
@@ -311,25 +311,31 @@ def _make_sampler(sampler_type="aer", mqss_token=None):
         return SamplerV2(), {"optimization_level": 3}
 
     if sampler_type == "mqss":
-        # imported here, so the mqss package is only needed when it is actually used
         from mqss.qiskit_adapter import MQSSQiskitAdapter
+        from mqss_client import rest_client
 
+        rest_client.REQUEST_TIMEOUT = None
         token = mqss_token if mqss_token is not None else os.environ.get("MQSS_TOKEN", "")
         adapter = MQSSQiskitAdapter(token=token)
+        transport = adapter.client.client
         [backend] = adapter.backends(name="EQE1")
         print(f"### Sampler: MQSS backend {"EQE1"} ###")
+        print([backend.name for backend in adapter.backends()])
         return BackendSamplerV2(backend=backend), {"backend": backend, "optimization_level": 3}
 
     raise ValueError(f"sampler_type must be 'aer' or 'mqss', got {sampler_type!r}")
 
 
 def shot_noise_simulator(
-    mol, wf, n_layers, active_space, shots, runs, do_oo=True, tol=1e-3, custom_mos=None,
-    sampler_type="aer", mqss_token=None):
+    mol, wf, n_layers, active_space, shots, runs, do_oo=True, tol=1e-3, maxiter=10, custom_mos=None,
+    sampler_type="aer", mqss_token=None, history=None):
     """
     custom_mos : your own starting orbitals (nested list, flat list or ndarray of shape
         (n_AO, n_MO)). If None, the RHF orbitals are used. The columns must be ordered
         core, active, virtual, and the orbitals must belong to the geometry of `mol`.
+
+    history : pass an empty list to collect the printed iterations and final
+        state of each run. Shot and Pauli counts are cumulative across runs.
 
     Returns (best_energy, best_thetas, total_shots_used, total_paulis_evaluated, best_energies):
         best_energy            : lowest final energy over the runs + 1 runs
@@ -383,7 +389,7 @@ def shot_noise_simulator(
     # Define the mapper for fermionic-to-qubit operators
     mapper = JordanWignerMapper()
 
-    ansatz_options = {"n_layers": n_layers, "skip_last_singles": True}
+    ansatz_options = {"do_pp": True, "n_layers": n_layers, "skip_last_singles": True}
 
     QI = QuantumInterface(
         sampler, wf, mapper,
@@ -407,19 +413,42 @@ def shot_noise_simulator(
 
     def optimize(qWF):
         """Run the optimization (output is shown as usual) and return the energy at each iteration."""
-        tee = _Tee(sys.stdout)
+        iterations = []
+
+        def snapshot(energy):
+            return {
+                "energy": float(energy),
+                "thetas": np.asarray(qWF.thetas, dtype=float).tolist(),
+                "total_paulis_evaluated": int(qWF.QI.total_paulis_evaluated),
+                "total_shots_used": int(qWF.QI.total_shots_used),
+            }
+
+        class HistoryTee(_Tee):
+            def write(self, text):
+                # Copy the parameters and counters while this iteration is current.
+                for energy in _energy_history(text, e_nuc):
+                    iterations.append(snapshot(energy))
+                return super().write(text)
+
+        tee = HistoryTee(sys.stdout) if history is not None else _Tee(sys.stdout)
         with contextlib.redirect_stdout(tee):
             qWF.run_wf_optimization_2step(
                 "BFGS",
                 orbital_optimization=do_oo,
                 tol=tol,
-                maxiter=100,
+                maxiter=maxiter,
                 print_std=True,
             )
-        history = _energy_history(tee.text(), e_nuc)
-        if len(history) == 0:          # 0 iterations print no rows: keep the final energy
-            history.append(float(qWF.energy_elec + e_nuc))
-        return history
+        if history is not None:
+            history.append({
+                "run": len(histories),
+                "iterations": iterations,
+                "final": snapshot(qWF.energy_elec + e_nuc),
+            })
+        energies_this_run = _energy_history(tee.text(), e_nuc)
+        if len(energies_this_run) == 0:
+            energies_this_run.append(float(qWF.energy_elec + e_nuc))
+        return energies_this_run
 
     qWF = WaveFunctionCircuit(
         active_space,
