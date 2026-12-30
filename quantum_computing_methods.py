@@ -295,15 +295,8 @@ def ideal_simulator(mol, wf, active_space, n_layers, tol, do_oo=False,
     return best_energy, best_thetas, best_energies, best_mo
 
 
-def _make_sampler(sampler_type="aer", mqss_token=None):
-    """
-    Return (sampler, pass_manager_options) for the QuantumInterface.
+def _make_sampler(sampler_type="aer", mqss_token=None, backend_name="QLM"):
 
-    sampler_type : "aer"  -> Qiskit Aer emulator (default)
-                   "mqss" -> MQSS backend through MQSSQiskitAdapter
-    mqss_token        : MQSS token (only used for "mqss"). If None, the environment
-                        variable MQSS_TOKEN is used, and if that is not set either, "".
-    """
     sampler_type = sampler_type.lower()
 
     if sampler_type == "aer":
@@ -315,20 +308,25 @@ def _make_sampler(sampler_type="aer", mqss_token=None):
         from mqss_client import rest_client
 
         rest_client.REQUEST_TIMEOUT = None
+
         token = mqss_token if mqss_token is not None else os.environ.get("MQSS_TOKEN", "")
         adapter = MQSSQiskitAdapter(token=token)
-        transport = adapter.client.client
-        [backend] = adapter.backends(name="EQE1")
-        print(f"### Sampler: MQSS backend {"EQE1"} ###")
-        print([backend.name for backend in adapter.backends()])
+
+        # Select backend
+        [backend] = adapter.backends(name=backend_name)
+
+        print(f"### Sampler: MQSS backend {backend.name} ###")
+
         return BackendSamplerV2(backend=backend), {"backend": backend, "optimization_level": 3}
 
     raise ValueError(f"sampler_type must be 'aer' or 'mqss', got {sampler_type!r}")
 
 
+
 def shot_noise_simulator(
-    mol, wf, n_layers, active_space, shots, runs, do_oo=True, tol=1e-3, maxiter=10, custom_mos=None,
-    sampler_type="aer", mqss_token=None, history=None):
+    mol, wf, n_layers, active_space, shots, runs,
+    do_oo=True, tol=1e-3, maxiter=10, custom_mos=None,
+    sampler_type="aer", mqss_token=None, history=None, backend_name="QLM"):
     """
     custom_mos : your own starting orbitals (nested list, flat list or ndarray of shape
         (n_AO, n_MO)). If None, the RHF orbitals are used. The columns must be ordered
@@ -384,7 +382,11 @@ def shot_noise_simulator(
         print("### Starting orbitals: RHF orbitals ###")
 
     # Define the sampler
-    sampler, pass_manager_options = _make_sampler(sampler_type, mqss_token)
+    sampler, pass_manager_options = _make_sampler(
+    sampler_type=sampler_type,
+    mqss_token=mqss_token,
+    backend_name=backend_name
+    )
 
     # Define the mapper for fermionic-to-qubit operators
     mapper = JordanWignerMapper()

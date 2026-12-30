@@ -72,18 +72,19 @@ DO_SHOTNOISE = True #False
 DO_CLASSICAL = False #False
 
 USE_CUSTOM_MOS = True
-sampler_type= "aer"#"aer" #"mqss"
-mqss_token = "YOUR_MQSS_TOKEN_HERE"
+sampler_type = "aer"#"aer" #"mqss"
+backend_name = "QLM"  # "QLM" or "EQE1"
+mqss_token = ""
 
 PES_datapoints = np.arange(-0.1,0.1,0.02)
 #PES_datapoints = [-0.1,-0.08,-0.06]
 n_layers = 1
 runs = 0
 shots = 5000
-tol = 0.05
+tol = 0.01
 active_space = (4, 4) #(num_elec, num_orbs)
 
-filename = Path(f"H2O_4_4_aug-cc-pvdz_pptUPS_L1_shots5000_tol5*1e-2_maxiter=10_{sampler_type}_history_run3.json")
+filename = Path(f"H2O_4_4_aug-cc-pvdz_pptUPS_L1_shots5000_tol1e-2_maxiter=10_{sampler_type}_history_run4.json")
 #filename = Path(f"H2O_4_4_aug-cc-pvdz_ideal_VQE_pptUPS_L=1_OptimalOrbitals_tol=1e-6_maxiter=100.json")
 #filename = Path(f"H2O_4_4_aug-cc-pvdz_ideal_VQE_tUPS_L=1_WithOptimialOrbitals_tol=1e-2_maxiter=10.json")
 
@@ -158,11 +159,12 @@ for delta_r in PES_datapoints:
 
 
         history = []
-        best_energy, best_thetas, total_shots_used, total_paulis_evaluated, best_energies = \
-            Q_com.shot_noise_simulator(mol, wf = "tUPS", n_layers = n_layers,
-            active_space = active_space, shots = shots, runs=runs, do_oo=False, tol=tol,
 
-            custom_mos=custom, sampler_type=sampler_type, mqss_token=mqss_token, history=history)
+        best_energy, best_thetas, total_shots_used, total_paulis_evaluated, best_energies = \
+        Q_com.shot_noise_simulator(mol, wf="tUPS", n_layers=n_layers, active_space=active_space, shots=shots,
+        runs=runs, do_oo=False, tol=tol,custom_mos=custom, sampler_type=sampler_type,mqss_token=mqss_token, 
+        history=history, backend_name=backend_name
+        )
 
 
         results["distance"].append(delta_r)
