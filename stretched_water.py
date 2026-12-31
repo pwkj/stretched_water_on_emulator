@@ -41,14 +41,13 @@ def stretch_water(delta_r):
 
 results = {
 "distance": [],
-"energies": [],
 "best_energy": [],
 "best_thetas": [],
 "best_MO": [],
-"histories": [],
-"best_run": [],
 "total_shots_used": [], 
 "total_paulis_evaluated": [],
+"energies": [],
+"histories": [],
 "HF_energy": [],
 "AS_MP2_energy": [],
 "AS_ooMP2_energy": [],
@@ -67,8 +66,8 @@ def save_results():
     tmp.replace(filename)
 
 
-DO_IDEAL = False #True
-DO_SHOTNOISE = True #False
+DO_IDEAL = True #True
+DO_SHOTNOISE = False #False
 DO_CLASSICAL = False #False
 
 USE_CUSTOM_MOS = True
@@ -81,11 +80,11 @@ PES_datapoints = np.arange(-0.1,0.1,0.02)
 n_layers = 1
 runs = 0
 shots = 5000
-tol = 0.01
+tol = 0.05
 active_space = (4, 4) #(num_elec, num_orbs)
 
-filename = Path(f"H2O_4_4_aug-cc-pvdz_pptUPS_L1_shots5000_tol1e-2_maxiter=10_{sampler_type}_history_run4.json")
-#filename = Path(f"H2O_4_4_aug-cc-pvdz_ideal_VQE_pptUPS_L=1_OptimalOrbitals_tol=1e-6_maxiter=100.json")
+#filename = Path(f"H2O_4_4_aug-cc-pvdz_pptUPS_L1_shots5000_OptimialOrbitals_BFGStol0,05_maxiter=5_{sampler_type}_history_run3.json")
+filename = Path(f"H2O_4_4_aug-cc-pvdz_pptUPS_L1_ideal_OptimialOrbitals_BFGStol0,05_maxiter=5_{sampler_type}.json")
 #filename = Path(f"H2O_4_4_aug-cc-pvdz_ideal_VQE_tUPS_L=1_WithOptimialOrbitals_tol=1e-2_maxiter=10.json")
 
 for delta_r in PES_datapoints:
@@ -107,7 +106,7 @@ for delta_r in PES_datapoints:
 
         if USE_CUSTOM_MOS:
 
-            custom_file = "starting_orbitals/H2O_4_4_aug-cc-pvdz_ideal_VQE_tUPS_L=1_bestsolution_tol=1e-6_maxiter=100.json"
+            custom_file = "starting_orbitals/H2O_4_4_aug-cc-pvdz_ideal_VQE_pptUPS_L=1_OptimalOrbitals_tol=1e-6_maxiter=100.json"
             with (HERE / custom_file).open() as f:
                 custom_data = json.load(f)
 
@@ -126,7 +125,7 @@ for delta_r in PES_datapoints:
                          use_casscf_hf=True, use_casscf_mp2=True, use_casscf_uhf=True)
 
 
-        best_energy, best_thetas, best_energies, best_mo = Q_com.ideal_simulator(mol,
+        best_energy, best_energies, best_thetas, best_mo = Q_com.ideal_simulator(mol,
         wf = "tUPS", active_space = active_space, n_layers = n_layers, random_runs=runs, tol = tol,
         custom_mos=custom, **flags)
 
@@ -158,29 +157,42 @@ for delta_r in PES_datapoints:
             custom = None                               # RHF orbitals
 
 
-        history = []
-
-        best_energy, best_thetas, total_shots_used, total_paulis_evaluated, best_energies = \
-        Q_com.shot_noise_simulator(mol, wf="tUPS", n_layers=n_layers, active_space=active_space, shots=shots,
-        runs=runs, do_oo=False, tol=tol,custom_mos=custom, sampler_type=sampler_type,mqss_token=mqss_token, 
-        history=history, backend_name=backend_name
+        vqe_history = []
+        (
+            final_energy,
+            final_thetas,
+            total_shots,
+            total_pauli_evaluations,
+            energy_history,
+        ) = Q_com.shot_noise_simulator(
+            mol,
+            wf="tUPS",
+            n_layers=n_layers,
+            active_space=active_space,
+            shots=shots,
+            distance=delta_r,
+            do_oo=False,
+            tol=tol,
+            custom_mos=custom,
+            sampler_type=sampler_type,
+            mqss_token=mqss_token,
+            history=vqe_history,
+            backend_name=backend_name,
         )
 
-
         results["distance"].append(delta_r)
-        results["energies"].append(best_energies)
-        results["best_energy"].append(best_energy)
-        results["best_thetas"].append(best_thetas)
-        results["histories"].append(history)
-        results["best_run"].append(int(np.argmin([r["final"]["energy"] for r in history])))
-        results["total_shots_used"].append(total_shots_used)
-        results["total_paulis_evaluated"].append(total_paulis_evaluated)
+        results["best_energy"].append(final_energy)
+        results["best_thetas"].append(final_thetas)
+        results["total_shots_used"].append(total_shots)
+        results["total_paulis_evaluated"].append(total_pauli_evaluations)
+        results["energies"].append(energy_history)
+        results["histories"].append(vqe_history)
 
         print("#### INFO FOR EACH RUN ####")
         print("distance", delta_r)
-        print("best_energy", best_energy)
-        print('total_shots_used', total_shots_used)
-        print('total_paulis_evaluated', total_paulis_evaluated, "\n")
+        print("final_energy", final_energy)
+        print("total_shots", total_shots)
+        print("total_pauli_evaluations", total_pauli_evaluations, "\n")
 
     if DO_CLASSICAL == True:
         import quantum_chemistry_methods as Q_chem

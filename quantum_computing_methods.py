@@ -39,16 +39,26 @@ def count_qubit_gates(circuit):
 
 
 class _Tee:
-    """Passes stdout through unchanged, but also keeps a copy so it can be parsed."""
-    def __init__(self, stream):
+    """Copy stdout and optionally process each line as it is printed."""
+    def __init__(self, stream, on_line=None):
         self.stream = stream
         self.chunks = []
+        self.on_line = on_line
+        self.pending = ""
+
     def write(self, s):
         self.stream.write(s)
         self.chunks.append(s)
+        if self.on_line is not None:
+            lines = (self.pending + s).split("\n")
+            self.pending = lines.pop()
+            for line in lines:
+                self.on_line(line)
         return len(s)
+
     def flush(self):
         self.stream.flush()
+
     def text(self):
         return "".join(self.chunks)
 
@@ -259,7 +269,7 @@ def ideal_simulator(mol, wf, active_space, n_layers, tol, do_oo=False,
                 "BFGS",
                 orbital_optimization=do_oo,
                 tol=tol,
-                maxiter=100,)
+                maxiter=5,)
 
         energy = float(wavefunction.energy_elec + e_nuc)
         summary.append((orb_label, energy))
@@ -292,7 +302,7 @@ def ideal_simulator(mol, wf, active_space, n_layers, tol, do_oo=False,
         print(f"{lab:45s} {e:.10f}")
     print(f"### Best: {best_label} ###")
 
-    return best_energy, best_thetas, best_energies, best_mo
+    return best_energy, best_energies, best_thetas, best_mo 
 
 
 def _make_sampler(sampler_type="aer", mqss_token=None, backend_name="QLM"):
@@ -322,25 +332,45 @@ def _make_sampler(sampler_type="aer", mqss_token=None, backend_name="QLM"):
     raise ValueError(f"sampler_type must be 'aer' or 'mqss', got {sampler_type!r}")
 
 
+def _shot_iteration(line, e_nuc):
+    """Return one printed total energy and Std(H), both in Hartree."""
+    if not re.match(r"^-+\s*\d+\s*\|", line):
+        return None
+    columns = line.split("|")
+    try:
+        energy = float(columns[2]) + e_nuc
+    except (ValueError, IndexError):
+        return None
+    try:
+        std_h = float(columns[4])
+        if not np.isfinite(std_h) or std_h < 0:
+            std_h = None
+    except (ValueError, IndexError):
+        std_h = None
+    return energy, std_h
+
 
 def shot_noise_simulator(
-    mol, wf, n_layers, active_space, shots, runs,
-    do_oo=True, tol=1e-3, maxiter=10, custom_mos=None,
+    mol, wf, n_layers, active_space, shots, distance,
+    do_oo=True, tol=1e-3, maxiter=5, custom_mos=None,
     sampler_type="aer", mqss_token=None, history=None, backend_name="QLM"):
     """
-    custom_mos : your own starting orbitals (nested list, flat list or ndarray of shape
-        (n_AO, n_MO)). If None, the RHF orbitals are used. The columns must be ordered
-        core, active, virtual, and the orbitals must belong to the geometry of `mol`.
+    Perform a VQE optimization using finite-shot measurements
+    for a given molecular geometry.
 
-    history : pass an empty list to collect the printed iterations and final
-        state of each run. Shot and Pauli counts are cumulative across runs.
+    The circuit parameters (thetas) are optimized using BFGS.
+    The energy and gradients are estimated using the specified
+    number of measurement shots.
 
-    Returns (best_energy, best_thetas, total_shots_used, total_paulis_evaluated, best_energies):
-        best_energy            : lowest final energy over the runs + 1 runs
-        best_thetas            : optimized thetas of that run
-        total_shots_used       : list, shots used by each run
-        total_paulis_evaluated : list, Paulis evaluated by each run
-        best_energies          : energy at each VQE iteration of the best run
+    Pass history=[] to collect the O-H displacement in angstroms, the
+    iterations and the final state. Each snapshot holds total energy and
+    std_h in Hartree, circuit angles and cumulative measurement counts.
+    std_h is None when no matching uncertainty was reported.
+
+    Returns (final_energy, final_thetas, total_shots, total_pauli_evaluations,
+    energy_history). Both counts are one-element lists for compatibility.
+    energy_history holds the total energy at each recorded iteration, or
+    the final energy if no iterations were printed.
     """
 
     # PySCF
@@ -383,9 +413,9 @@ def shot_noise_simulator(
 
     # Define the sampler
     sampler, pass_manager_options = _make_sampler(
-    sampler_type=sampler_type,
-    mqss_token=mqss_token,
-    backend_name=backend_name
+        sampler_type=sampler_type,
+        mqss_token=mqss_token,
+        backend_name=backend_name,
     )
 
     # Define the mapper for fermionic-to-qubit operators
@@ -406,33 +436,25 @@ def shot_noise_simulator(
     print("### QI info ###")
     QI.get_info()
 
-    energies = []
-    thetas = []
-    opt_c_mo = []
-    total_shots_used = []
-    total_paulis_evaluated = []
-    histories = []                     # energy at each VQE iteration, one list per run
-
     def optimize(qWF):
-        """Run the optimization (output is shown as usual) and return the energy at each iteration."""
+        """Run the optimization and return the energy at each iteration."""
         iterations = []
 
-        def snapshot(energy):
+        def snapshot(energy, std_h=None):
             return {
                 "energy": float(energy),
+                "std_h": std_h,
                 "thetas": np.asarray(qWF.thetas, dtype=float).tolist(),
                 "total_paulis_evaluated": int(qWF.QI.total_paulis_evaluated),
                 "total_shots_used": int(qWF.QI.total_shots_used),
             }
 
-        class HistoryTee(_Tee):
-            def write(self, text):
-                # Copy the parameters and counters while this iteration is current.
-                for energy in _energy_history(text, e_nuc):
-                    iterations.append(snapshot(energy))
-                return super().write(text)
+        def record_iteration(line):
+            row = _shot_iteration(line, e_nuc)
+            if row is not None:
+                iterations.append(snapshot(*row))
 
-        tee = HistoryTee(sys.stdout) if history is not None else _Tee(sys.stdout)
+        tee = _Tee(sys.stdout, on_line=record_iteration if history is not None else None)
         with contextlib.redirect_stdout(tee):
             qWF.run_wf_optimization_2step(
                 "BFGS",
@@ -442,15 +464,27 @@ def shot_noise_simulator(
                 print_std=True,
             )
         if history is not None:
+            if tee.pending:
+                record_iteration(tee.pending)
+            final = snapshot(qWF.energy_elec + e_nuc)
+            # Do not measure again. Only reuse uncertainty for a matching
+            # recorded state. BFGS can stop before its first callback.
+            if iterations:
+                last = iterations[-1]
+                if (
+                    last["thetas"] == final["thetas"]
+                    and np.isclose(last["energy"], final["energy"], rtol=0, atol=1e-12)
+                ):
+                    final["std_h"] = last["std_h"]
             history.append({
-                "run": len(histories),
+                "distance": float(distance),
                 "iterations": iterations,
-                "final": snapshot(qWF.energy_elec + e_nuc),
+                "final": final,
             })
-        energies_this_run = _energy_history(tee.text(), e_nuc)
-        if len(energies_this_run) == 0:
-            energies_this_run.append(float(qWF.energy_elec + e_nuc))
-        return energies_this_run
+            energy_history = [step["energy"] for step in iterations]
+        else:
+            energy_history = _energy_history(tee.text(), e_nuc)
+        return energy_history or [float(qWF.energy_elec + e_nuc)]
 
     qWF = WaveFunctionCircuit(
         active_space,
@@ -473,53 +507,15 @@ def shot_noise_simulator(
     )
     plt.savefig("non_transpiled_circuit.png")
 
-    # Run wavefunction optimization
-    histories.append(optimize(qWF))
+    energy_history = optimize(qWF)
 
-    thetas.append(qWF.thetas)
-    opt_c_mo.append(qWF.c_mo)
-    total_shots_used.append(qWF.QI.total_shots_used)
-    total_paulis_evaluated.append(qWF.QI.total_paulis_evaluated)
-    energies.append(qWF.energy_elec + mol.energy_nuc())
+    final_energy = float(qWF.energy_elec + e_nuc)
+    final_thetas = np.asarray(qWF.thetas, dtype=float).tolist()
+    total_shots = [int(qWF.QI.total_shots_used)]
+    total_pauli_evaluations = [int(qWF.QI.total_paulis_evaluated)]
 
-    print("### Total shots used ###",total_shots_used[0])
-    print("### Total Paulis evaluated ###",total_paulis_evaluated[0])
-    print("### Energy ###", energies[0])
+    print("### Total shots used ###", total_shots[0])
+    print("### Total Paulis evaluated ###", total_pauli_evaluations[0])
+    print("### Energy ###", final_energy)
 
-    # Reset the quantum interface before another run
-    QI._reset_cliques()
-
-    if runs > 0:
-        for i in range(runs):
-            qWF = WaveFunctionCircuit(
-                active_space,
-                mo_coeff,
-                integral_generator,
-                QI,
-                include_active_kappa=do_oo,
-            )
-
-            # Start from the previous run's optimized theta parameters
-            qWF.thetas = thetas[-1]
-
-            histories.append(optimize(qWF))
-
-            thetas.append(qWF.thetas)
-            opt_c_mo.append(qWF.c_mo)
-            total_shots_used.append(qWF.QI.total_shots_used)
-            total_paulis_evaluated.append(qWF.QI.total_paulis_evaluated)
-            energies.append(qWF.energy_elec + mol.energy_nuc())
-
-            print("### Total Paulis evaluated ###",qWF.QI.total_paulis_evaluated,)
-            print("### Energy ###", energies[i + 1])
-
-            # Reset the quantum interface before another run
-            QI._reset_cliques()
-
-    min_idx = np.argmin(energies)
-    best_energy = energies[min_idx]
-    best_thetas = thetas[min_idx]
-    best_energies = histories[min_idx]
-
-    return best_energy, best_thetas, total_shots_used, total_paulis_evaluated, best_energies
-
+    return final_energy, final_thetas, total_shots, total_pauli_evaluations, energy_history
